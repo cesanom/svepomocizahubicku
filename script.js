@@ -131,6 +131,7 @@ contactForm.addEventListener('submit', async (e) => {
         
         if (response.ok) {
             // Success
+            if (window.trackEvent) window.trackEvent('generate_lead', { form: 'kontakt' });
             showStatus('success', 'Děkujeme! Vaše zpráva byla úspěšně odeslána. Ozveme se vám do 48 hodin.');
             contactForm.reset();
         } else {
