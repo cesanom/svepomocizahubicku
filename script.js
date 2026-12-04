@@ -216,3 +216,51 @@ if ('IntersectionObserver' in window) {
 // Console greeting
 console.log('%cSvépomocí za hubičku 🏠', 'color: #0c4a6e; font-size: 20px; font-weight: bold;');
 console.log('Děkujeme za zájem o náš projekt!');
+
+// Gallery lightbox
+(function () {
+    const items = Array.from(document.querySelectorAll('.gallery-item'));
+    const box = document.getElementById('lightbox');
+    if (!items.length || !box) return;
+    const img = document.getElementById('lightbox-img');
+    const cap = document.getElementById('lightbox-caption');
+    let current = 0;
+
+    function show(i) {
+        current = (i + items.length) % items.length;
+        const item = items[current];
+        const title = item.querySelector('figcaption p:first-child').textContent;
+        const text = item.querySelector('figcaption p:last-child').textContent;
+        img.src = item.dataset.full;
+        img.alt = title + ' – ' + text;
+        cap.innerHTML = '<strong>' + title + '</strong> – ' + text;
+    }
+    function open(i) {
+        show(i);
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+    function close() {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+
+    items.forEach((item, i) => {
+        item.addEventListener('click', () => open(i));
+        item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); }
+        });
+    });
+    document.getElementById('lightbox-close').addEventListener('click', close);
+    document.getElementById('lightbox-prev').addEventListener('click', (e) => { e.stopPropagation(); show(current - 1); });
+    document.getElementById('lightbox-next').addEventListener('click', (e) => { e.stopPropagation(); show(current + 1); });
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    document.addEventListener('keydown', (e) => {
+        if (box.classList.contains('hidden')) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+    });
+})();
